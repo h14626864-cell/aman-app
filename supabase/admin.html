@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>أمان — أكواد التفعيل</title>
+<style>
+  :root { --paper:#F6EEDD; --kraft:#C4A57B; --ink:#2A1E12; --soft:#5C4C3A; --green:#3F6B45; --red:#B23A2E; --mustard:#B8791F; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  p.sub { color:var(--soft); margin:0 0 22px; }
+  .card { background:#fff; border:1px solid #E3D8C2; border-radius:14px; padding:16px; margin-bottom:18px; }
+  label { display:block; font-size:13px; color:var(--soft); margin:10px 0 4px; }
+  input, select { width:100%; padding:10px 12px; border:1px solid #D8CBB2; border-radius:10px; background:var(--paper); font:inherit; color:var(--ink); }
+  button { font:inherit; padding:10px 16px; border-radius:10px; border:0; background:var(--red); color:#fff; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--red); border:1px solid #E0C4BE; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+  .row > div { flex:1 1 160px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:right; padding:8px 6px; border-bottom:1px solid #EFE6D6; }
+  th { color:var(--soft); font-weight:600; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:13px; }
+  .ok { color:var(--green); } .used { color:var(--soft); } .rev { color:var(--red); }
+  .msg { min-height:22px; font-size:13px; color:var(--red); }
+  .hint { font-size:12px; color:var(--soft); background:var(--paper); border-radius:10px; padding:10px; margin:12px 0 0; line-height:1.7; }
+  .out { white-space:pre-wrap; font-family:ui-monospace, Menlo, monospace; background:var(--paper); border-radius:10px; padding:10px; margin-top:10px; }
+  .warn { color:var(--mustard); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>أكواد تفعيل أمان Pro</h1>
+  <p class="sub">صفحة الأدمن: تولّد أكواد التفعيل وتشوف حالتها. بتفتح بحساب الأدمن.</p>
+
+  <div class="card" id="loginCard">
+    <div class="row">
+      <div><label>إيميل الأدمن</label><input id="email" type="email" autocomplete="username" value="h14626864@gmail.com" /></div>
+      <div><label>الباسورد</label><input id="password" type="password" autocomplete="current-password" /></div>
+      <div style="flex:0 0 auto"><button id="login">دخول</button></div>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+    <p class="hint">
+      الإيميل والباسورد بتوع حساب الأدمن اللي في Supabase (Authentication ← Users).
+      الباسورد في خزنة Instinct، ولو مش لاقيه اطلبه. الصفحة مش بتحتفظ بيه بعد ما تقفل التاب.
+    </p>
+  </div>
+
+  <div class="card" id="workCard" style="display:none">
+    <div class="row">
+      <div><label>عدد الأكواد</label><input id="count" type="number" value="10" min="1" max="200" /></div>
+      <div><label>الخطة</label>
+        <select id="plan">
+          <option value="basic">الأساسية</option>
+          <option value="family">العيلة</option>
+          <option value="max">الشاملة</option>
+        </select>
+      </div>
+      <div><label>ملاحظة (لمين؟)</label><input id="note" placeholder="مثال: أحمد" /></div>
+      <div style="flex:0 0 auto"><button id="gen">ولّد</button></div>
+      <div style="flex:0 0 auto"><button class="ghost" id="reload">تحديث</button></div>
+      <div style="flex:0 0 auto"><button class="ghost" id="out">خروج</button></div>
+    </div>
+    <div class="out" id="generated" style="display:none"></div>
+    <div class="msg" id="workMsg"></div>
+
+    <table>
+      <thead><tr><th>الكود</th><th>الخطة</th><th>الحالة</th><th>اتعمل</th><th>اتفعّل</th><th>الجهاز</th><th>ملاحظة</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+// نفس مشروع Supabase اللي التطبيق بيستخدمه. المفتاح ده publishable (زي اللي في التطبيق)،
+// ومش بيقدر يقرا ولا يكتب حاجة من غير كلمة سر الأدمن اللي بتتحقق على السيرفر.
+const URL_BASE = "https://jdthkptetlussbkcefvf.supabase.co";
+const KEY = "sb_publishable_8PjsfWHc1nVVDFpC0XBb1A_w1XNg_wi";
+
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => { $(id).style.display = on ? "" : "none"; };
+let TOKEN = sessionStorage.getItem("aman_admin_token") || "";
+let EMAIL = sessionStorage.getItem("aman_admin_email") || "h14626864@gmail.com";
+
+/** رسالة عربية مفهومة بدل أكواد HTTP. */
+function explain(e, where) {
+  const raw = (e && e.message) || "";
+  const code = (e && e.code) || "";
+  const t = raw.toLowerCase();
+  if (t.includes("not allowed")) {
+    return "كلمة السر غلط. لو نسيتها، افتح ملف الـSQL وغيّر السطر الأخير وشغّله لوحده تاني.";
+  }
+  if (code === "PGRST202" || t.includes("could not find the function")) {
+    return "الدوال مش موجودة على السيرفر. شغّل ملف aman-activation-codes.sql في SQL Editor الأول.";
+  }
+  if (code === "PGRST205" || t.includes("could not find the table")) {
+    return "الجداول مش موجودة على السيرفر. شغّل ملف aman-activation-codes.sql في SQL Editor الأول.";
+  }
+  if (t.includes("admin_secret") && t.includes("no rows")) {
+    return "كلمة السر لسه ما اتحطتش. شغّل السطر الأخير في ملف الـSQL (السطر اللي فيه admin_set_passphrase).";
+  }
+  if (t.includes("too many requests") || t.includes("rate limit")) {
+    return "محاولات كتير في وقت قصير. استنى دقيقة وجرّب تاني.";
+  }
+  if (t.includes("failed to fetch") || t.includes("networkerror") || t.includes("load failed")) {
+    return "مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.";
+  }
+  return (where ? where + ": " : "") + raw;
+}
+
+async function signIn(email, password) {
+  const res = await fetch(URL_BASE + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: { apikey: KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+  const text = await res.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = text; }
+  if (!res.ok) {
+    const err = new Error((body && (body.msg || body.message || body.error_description)) || ("HTTP " + res.status));
+    err.code = body && (body.error_code || body.code);
+    err.status = res.status;
+    throw err;
+  }
+  return body.access_token;
+}
+
+async function rpc(name, args) {
+  const res = await fetch(URL_BASE + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + TOKEN },
+    body: JSON.stringify(args)
+  });
+  const text = await res.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = text; }
+  if (!res.ok) {
+    const err = new Error((body && (body.message || body.msg || body.hint)) || ("HTTP " + res.status));
+    err.code = body && (body.code || body.error_code);
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+async function enter(email, password) {
+  TOKEN = await signIn(email, password);
+  EMAIL = email;
+  sessionStorage.setItem("aman_admin_token", TOKEN);
+  sessionStorage.setItem("aman_admin_email", email);
+  show("loginCard", false);
+  show("workCard", true);
+  await load();
+}
+
+$("login").onclick = async () => {
+  $("loginMsg").textContent = "";
+  const email = $("email").value.trim();
+  const pass = $("password").value;
+  if (!email || !pass) { $("loginMsg").textContent = "اكتب الإيميل والباسورد."; return; }
+  $("login").disabled = true;
+  try {
+    await enter(email, pass);
+  } catch (e) {
+    $("loginMsg").textContent = explain(e, "الدخول فشل");
+    sessionStorage.removeItem("aman_admin_token");
+    show("loginCard", true);
+    show("workCard", false);
+  } finally {
+    $("login").disabled = false;
+  }
+};
+
+$("out").onclick = () => {
+  sessionStorage.removeItem("aman_admin_token");
+  TOKEN = "";
+  show("loginCard", true);
+  show("workCard", false);
+  $("password").value = "";
+};
+
+$("gen").onclick = async () => {
+  $("workMsg").textContent = "";
+  $("gen").disabled = true;
+  try {
+    const codes = await rpc("admin_generate_codes", {
+      p_count: Number($("count").value || 10),
+      p_plan: $("plan").value,
+      p_note: $("note").value || null
+    });
+    $("generated").textContent = (codes || []).join("\n");
+    show("generated", true);
+    await load();
+  } catch (e) {
+    $("workMsg").textContent = explain(e, "التوليد فشل");
+  } finally {
+    $("gen").disabled = false;
+  }
+};
+
+$("reload").onclick = () => load();
+
+async function load() {
+  try {
+    const rows = await listCodes();
+    $("rows").innerHTML = (rows || []).map((r) => {
+      const cls = r.status === "redeemed" ? "used" : r.status === "revoked" ? "rev" : "ok";
+      const label = r.status === "redeemed" ? "مستخدم" : r.status === "revoked" ? "ملغي" : "متاح";
+      const act = r.status === "unused"
+        ? `<button class="ghost" data-revoke="${r.code}" style="padding:4px 8px;font-size:12px">إلغاء</button>`
+        : "";
+      return `<tr><td><code>${r.code}</code></td><td>${r.plan}</td><td class="${cls}">${label}</td>` +
+        `<td>${(r.created_at || "").slice(0, 16).replace("T", " ")}</td>` +
+        `<td>${r.redeemed_at ? r.redeemed_at.slice(0, 16).replace("T", " ") : "—"}</td>` +
+        `<td>${r.redeemed_device || "—"}</td><td>${r.note || ""}</td><td>${act}</td></tr>`;
+    }).join("");
+    for (const b of document.querySelectorAll("[data-revoke]")) {
+      b.onclick = async () => {
+        if (!confirm("تلغي الكود " + b.dataset.revoke + "؟")) return;
+        try { await rpc("admin_revoke_code", { p_code: b.dataset.revoke }); await load(); }
+        catch (e) { $("workMsg").textContent = explain(e, "الإلغاء فشل"); }
+      };
+    }
+  } catch (e) {
+    $("workMsg").textContent = explain(e, "القايمة مش جات");
+  }
+}
+
+async function listCodes() {
+  const res = await fetch(URL_BASE + "/rest/v1/activation_codes?select=code,plan,status,created_at,redeemed_at,redeemed_device,note&order=created_at.desc&limit=300", {
+    headers: { apikey: KEY, Authorization: "Bearer " + TOKEN }
+  });
+  const text = await res.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = text; }
+  if (!res.ok) {
+    const err = new Error((body && (body.message || body.hint)) || ("HTTP " + res.status));
+    err.code = body && body.code;
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+if (TOKEN) { show("loginCard", false); show("workCard", true); load().catch(() => { show("loginCard", true); show("workCard", false); }); }
+</script>
+</body>
+</html>

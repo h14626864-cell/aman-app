@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أمان: درع حبر على كرافت، وجواه شوشة صوت ورقية. نفس لغة التطبيق: كرافت + حبر + ورق. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#2A1E12"
+        android:pathData="M54,25 L78,33.5 L78,55.5 C78,69.5 67.5,78.5 54,83.5 C40.5,78.5 30,69.5 30,55.5 L30,33.5 Z" />
+
+    <path
+        android:fillColor="#F6EEDD"
+        android:pathData="M39.70,50.80 a2.3,2.3 0 0 1 4.6,0 v4.40 a2.3,2.3 0 0 1 -4.6,0 Z" />
+    <path
+        android:fillColor="#F6EEDD"
+        android:pathData="M45.70,45.30 a2.3,2.3 0 0 1 4.6,0 v15.40 a2.3,2.3 0 0 1 -4.6,0 Z" />
+    <path
+        android:fillColor="#F6EEDD"
+        android:pathData="M51.70,40.30 a2.3,2.3 0 0 1 4.6,0 v25.40 a2.3,2.3 0 0 1 -4.6,0 Z" />
+    <path
+        android:fillColor="#F6EEDD"
+        android:pathData="M57.70,45.30 a2.3,2.3 0 0 1 4.6,0 v15.40 a2.3,2.3 0 0 1 -4.6,0 Z" />
+    <path
+        android:fillColor="#F6EEDD"
+        android:pathData="M63.70,50.80 a2.3,2.3 0 0 1 4.6,0 v4.40 a2.3,2.3 0 0 1 -4.6,0 Z" />
+</vector>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "20716114217",
+    "project_id": "aman-d4736",
+    "storage_bucket": "aman-d4736.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:20716114217:android:32d0f2b4140ff38e492738",
+        "android_client_info": {
+          "package_name": "com.aistudio.aman.pro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGj2ocGN6BbvVRl4uztZMa2SKrIaAAHg4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
